@@ -20,12 +20,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: #f2efe9;
-    background-image:
-      linear-gradient(rgba(242, 239, 233, 0.58), rgba(242, 239, 233, 0.58)),
-      url("/assets/driveway-repair-scene.jpg");
-    background-position: center;
-    background-size: cover;
-    background-attachment: fixed;
   }
 
   section[id] {

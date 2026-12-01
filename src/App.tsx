@@ -119,7 +119,17 @@ export default function KaniAutosMobileMechanic() {
   }
 
   return (
-    <div className="min-h-screen bg-transparent">
+    <div
+      className="min-h-screen bg-transparent"
+      style={{
+        backgroundColor: "#f2efe9",
+        backgroundImage:
+          'linear-gradient(rgba(242, 239, 233, 0.58), rgba(242, 239, 233, 0.58)), url("/assets/driveway-repair-scene.jpg")',
+        backgroundAttachment: "fixed",
+        backgroundPosition: "center",
+        backgroundSize: "cover",
+      }}
+    >
       <div className="bg-[#18242b]/98 text-white text-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
           <p className="flex items-center gap-2 font-medium">
