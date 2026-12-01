@@ -261,7 +261,7 @@ export default function KaniAutosMobileMechanic() {
             className="relative flex min-h-[320px] flex-col justify-between border border-white/30 bg-cover bg-[position:55%_center] p-8 md:min-h-[410px] md:p-10"
             style={{
               backgroundImage:
-                "linear-gradient(180deg, rgba(24, 36, 43, 0.26), rgba(24, 36, 43, 0.72)), url('/assets/driveway-repair-scene.png')",
+                "linear-gradient(180deg, rgba(24, 36, 43, 0.26), rgba(24, 36, 43, 0.72)), url('/assets/driveway-repair-scene.jpg')",
             }}
           >
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.18em] text-white/85">
