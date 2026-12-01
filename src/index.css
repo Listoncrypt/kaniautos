@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    min-width: 320px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #f2efe9;
+    background-image:
+      linear-gradient(rgba(242, 239, 233, 0.58), rgba(242, 239, 233, 0.58)),
+      url("/assets/driveway-repair-scene.png");
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #2e6481;
+  }
+}
