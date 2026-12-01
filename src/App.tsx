@@ -1,9 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
   { label: "Services", href: "#services" },
+  { label: "Our work", href: "#our-work" },
   { label: "Areas", href: "#areas" },
   { label: "Testimonials", href: "#testimonials" },
   { label: "Book", href: "#booking" },
@@ -76,8 +77,30 @@ const SERVICE_AREAS = [
   "Stockport",
 ];
 
+const WORK_PHOTOS = [
+  { src: "/assets/work-01.jpg", alt: "Mechanic working beneath the open bonnet of a SEAT" },
+  { src: "/assets/work-02.jpg", alt: "Interior dashboard repair in progress" },
+  { src: "/assets/work-03.jpg", alt: "Close-up of a vehicle repair in progress" },
+  { src: "/assets/work-04.jpg", alt: "Mechanic working beneath a car" },
+  { src: "/assets/work-05.jpg", alt: "Brake repair in progress" },
+  { src: "/assets/work-06.jpg", alt: "On-site engine work on an Audi" },
+];
+
+const TIKTOK_VIDEOS = [
+  { src: "/assets/tiktok-clip-01.mp4", poster: WORK_PHOTOS[0].src },
+  { src: "/assets/tiktok-clip-02.mp4", poster: WORK_PHOTOS[1].src },
+  { src: "/assets/tiktok-clip-03.mp4", poster: WORK_PHOTOS[3].src },
+  { src: "/assets/tiktok-clip-04.mp4", poster: WORK_PHOTOS[4].src },
+  { src: "/assets/tiktok-clip-05.mp4", poster: WORK_PHOTOS[5].src },
+];
+
+const HERO_PHRASES = ["Good work.\nWhere you are.", "It's your boy\nKANI"];
+
 export default function KaniAutosMobileMechanic() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroPhraseIndex, setHeroPhraseIndex] = useState(0);
+  const [heroCharacterCount, setHeroCharacterCount] = useState(0);
+  const [heroIsDeleting, setHeroIsDeleting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -85,6 +108,67 @@ export default function KaniAutosMobileMechanic() {
     service: "",
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setHeroCharacterCount(HERO_PHRASES[heroPhraseIndex].length);
+      return;
+    }
+
+    const phrase = HERO_PHRASES[heroPhraseIndex];
+    let timeoutId: number;
+
+    if (heroIsDeleting && heroCharacterCount === 0) {
+      timeoutId = window.setTimeout(() => {
+        setHeroPhraseIndex((current) => (current + 1) % HERO_PHRASES.length);
+        setHeroIsDeleting(false);
+      }, 220);
+    } else if (heroIsDeleting) {
+      timeoutId = window.setTimeout(
+        () => setHeroCharacterCount((current) => current - 1),
+        28,
+      );
+    } else if (heroCharacterCount < phrase.length) {
+      timeoutId = window.setTimeout(
+        () => setHeroCharacterCount((current) => current + 1),
+        heroCharacterCount === 0 ? 320 : 62,
+      );
+    } else {
+      timeoutId = window.setTimeout(() => setHeroIsDeleting(true), 1900);
+    }
+
+    return () => window.clearTimeout(timeoutId);
+  }, [heroCharacterCount, heroIsDeleting, heroPhraseIndex]);
+
+  useEffect(() => {
+    const revealItems = document.querySelectorAll<HTMLElement>(
+      "[data-reveal], section[id] > div > div",
+    );
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+
+    document.documentElement.classList.add("motion-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
+    );
+
+    revealItems.forEach((item) => observer.observe(item));
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
 
   function handleInputChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -117,6 +201,11 @@ export default function KaniAutosMobileMechanic() {
     const mailto = `mailto:contactkaniautos@gmail.com?subject=${encodeURIComponent("Kani Autos booking request")}&body=${encodeURIComponent(body)}`;
     window.location.assign(mailto);
   }
+
+  const visibleHeroText = HERO_PHRASES[heroPhraseIndex].slice(
+    0,
+    heroCharacterCount,
+  );
 
   return (
     <div
@@ -181,7 +270,7 @@ export default function KaniAutosMobileMechanic() {
             </div>
 
             <button
-              className="rounded-lg p-2 transition-colors hover:bg-gray-100 lg:hidden"
+              className="rounded-lg p-2 transition-all duration-200 hover:-translate-y-0.5 hover:bg-gray-100 active:scale-95 lg:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
@@ -198,12 +287,12 @@ export default function KaniAutosMobileMechanic() {
           </div>
 
           {mobileMenuOpen && (
-            <div className="border-t border-gray-100 pb-4 pt-4 lg:hidden">
+            <div className="mobile-menu-enter border-t border-gray-100 pb-4 pt-4 lg:hidden">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="block py-2 font-medium text-[#18242b] transition-colors hover:text-[#2e6481]"
+                  className="block py-2 font-medium text-[#18242b] transition-all duration-200 hover:translate-x-1 hover:text-[#2e6481]"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {link.label}
@@ -222,10 +311,25 @@ export default function KaniAutosMobileMechanic() {
 
       <section id="home" className="bg-[#f2efe9]/80">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-14 pt-16 sm:px-6 md:pb-20 md:pt-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12 lg:px-8 lg:pt-28">
-          <div>
-            <h1 className="mb-6 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-tight text-[#18242b] md:text-6xl lg:text-7xl">
-              Good work.<br />
-              <span className="text-[#2e6481]">Where you are.</span>
+          <div className="hero-intro">
+            <h1 aria-label="Good work. Where you are. It's your boy KANI." className="hero-headline mb-6 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-tight text-[#18242b] md:text-6xl lg:text-7xl">
+              <span className="block min-h-[2.12em]" aria-hidden="true">
+                {visibleHeroText.includes("\n") ? (
+                  <>
+                    <span>{visibleHeroText.split("\n")[0]}</span>
+                    <br />
+                    <span className="text-[#2e6481]">
+                      {visibleHeroText.split("\n")[1]}
+                    </span>
+                    <span className="typing-caret" />
+                  </>
+                ) : (
+                  <>
+                    {visibleHeroText}
+                    <span className="typing-caret" />
+                  </>
+                )}
+              </span>
             </h1>
             <p className="mb-8 max-w-xl text-lg leading-8 text-[#5e625f]">
               Reliable auto repair without the trip to the shop. A qualified
@@ -235,13 +339,13 @@ export default function KaniAutosMobileMechanic() {
             <div className="mb-10 flex flex-col gap-4 sm:flex-row">
               <a
                 href="#booking"
-                className="flex items-center justify-center gap-2 bg-[#2e6481] px-7 py-4 text-center text-sm font-semibold tracking-wide text-white transition-colors hover:bg-[#214c64]"
+                className="flex items-center justify-center gap-2 bg-[#2e6481] px-7 py-4 text-center text-sm font-semibold tracking-wide text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#214c64] hover:shadow-lg active:translate-y-0 active:scale-[0.99]"
               >
                 REQUEST SERVICE <span aria-hidden="true">↗</span>
               </a>
               <a
                 href="#services"
-                className="border border-[#b9b3a9] px-7 py-4 text-center text-sm font-semibold tracking-wide text-[#18242b] transition-colors hover:border-[#18242b]"
+                className="border border-[#b9b3a9] px-7 py-4 text-center text-sm font-semibold tracking-wide text-[#18242b] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#18242b] hover:bg-white/70 active:translate-y-0"
               >
                 VIEW SERVICES
               </a>
@@ -314,7 +418,7 @@ export default function KaniAutosMobileMechanic() {
             </h2>
 
             {formSubmitted && (
-              <div className="mb-4 rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
+              <div role="status" className="status-enter mb-4 rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
                 Thanks! We will contact you shortly with your estimate.
               </div>
             )}
@@ -401,7 +505,7 @@ export default function KaniAutosMobileMechanic() {
               <div className="flex items-end">
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#2e6481] py-3 font-semibold text-white transition-colors hover:bg-[#214c64]"
+                  className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#2e6481] py-3 font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#214c64] hover:shadow-md active:translate-y-0 active:scale-[0.99]"
                 >
                   GET ESTIMATE <span>→</span>
                 </button>
@@ -430,7 +534,7 @@ export default function KaniAutosMobileMechanic() {
             {SERVICES.map((service, index) => (
               <div
                 key={service.title}
-                className="group bg-[#fbfaf7]/95 p-6 transition-colors hover:bg-white md:p-8"
+                className="group bg-[#fbfaf7]/95 p-6 transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-white hover:shadow-[0_12px_28px_rgba(24,36,43,0.09)] md:p-8"
               >
                 <div className="mb-8 text-xs font-semibold tracking-[0.16em] text-[#2e6481]">
                   {String(index + 1).padStart(2, "0")}
@@ -445,6 +549,93 @@ export default function KaniAutosMobileMechanic() {
                   {service.description}
                 </p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="our-work" className="bg-[#fbfaf7]/95 py-16 md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end" data-reveal>
+            <div>
+              <p className="mb-3 text-sm font-semibold tracking-[0.18em] text-[#2e6481]">RECENT WORK</p>
+              <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-[#18242b] md:text-5xl">Good work, out in the real world.</h2>
+            </div>
+            <p className="max-w-md leading-relaxed text-[#5e625f]">A few snapshots from the jobs we take on across Manchester and Stockport.</p>
+          </div>
+
+          <div className="grid grid-cols-2 auto-rows-[175px] gap-3 sm:auto-rows-[220px] md:grid-cols-12 md:auto-rows-[90px] md:gap-4 lg:auto-rows-[108px]">
+            {WORK_PHOTOS.map((photo, index) => (
+              <figure
+                key={photo.src}
+                data-reveal
+                style={{ transitionDelay: `${Math.min(index, 4) * 70}ms` }}
+                className={`media-frame group relative overflow-hidden bg-[#e5e0d7] ${
+                  index === 0
+                    ? "col-span-2 row-span-2 md:col-span-6 md:row-span-4"
+                    : index === 5
+                      ? "col-span-2 row-span-2 md:col-span-6 md:row-span-4"
+                      : "col-span-1 row-span-2 md:col-span-3 md:row-span-4"
+                }`}
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(event) => event.currentTarget.parentElement?.classList.add("is-loaded")}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 z-[2] flex items-center justify-between bg-gradient-to-t from-[#101a20]/85 to-transparent px-4 pb-4 pt-12 text-xs font-medium uppercase tracking-[0.12em] text-white sm:px-5 sm:pb-5">
+                  <span>On-site work</span>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="tiktok" className="bg-[#18242b]/96 py-16 text-white md:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end" data-reveal>
+            <div>
+              <p className="mb-3 text-sm font-semibold tracking-[0.18em] text-[#8dbbd2]">FOLLOW THE WORK</p>
+              <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">Our latest TikTok videos</h2>
+            </div>
+            <a
+              href="https://www.tiktok.com/@kani_autos"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-3 border-b border-white/40 pb-2 text-sm font-medium transition-colors hover:border-white hover:text-[#b9d8e8]"
+            >
+              Follow @kani_autos <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-4">
+            {TIKTOK_VIDEOS.map((video, index) => (
+              <article
+                key={video.src}
+                data-reveal
+                style={{ transitionDelay: `${index * 65}ms` }}
+                className="group overflow-hidden border border-white/15 bg-[#101a20] transition-all duration-300 hover:-translate-y-1 hover:border-white/35 hover:shadow-[0_14px_32px_rgba(0,0,0,0.24)]"
+              >
+                <video
+                  className="aspect-[9/16] w-full object-cover"
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={video.poster}
+                  aria-label={`Kani Autos TikTok video ${index + 1}`}
+                >
+                  <source src={video.src} type="video/mp4" />
+                  Your browser does not support video playback.
+                </video>
+                <p className="px-3 py-3 text-xs font-medium uppercase tracking-[0.12em] text-white/75 sm:px-4">
+                  Field clip {String(index + 1).padStart(2, "0")}
+                </p>
+              </article>
             ))}
           </div>
         </div>
@@ -485,7 +676,7 @@ export default function KaniAutosMobileMechanic() {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <a
                   href="#booking"
-                  className="flex items-center justify-center gap-2 rounded-sm bg-[#2e6481] px-8 py-4 text-center font-semibold text-white transition-colors hover:bg-[#214c64]"
+                  className="flex items-center justify-center gap-2 rounded-sm bg-[#2e6481] px-8 py-4 text-center font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#214c64] hover:shadow-md active:translate-y-0 active:scale-[0.99]"
                 >
                   BOOK NOW <span>→</span>
                 </a>
@@ -552,7 +743,7 @@ export default function KaniAutosMobileMechanic() {
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <a
               href="#booking"
-              className="flex items-center gap-2 rounded-sm bg-[#2e6481] px-8 py-4 font-semibold text-white transition-colors hover:bg-[#214c64]"
+              className="flex items-center gap-2 rounded-sm bg-[#2e6481] px-8 py-4 font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#214c64] hover:shadow-md active:translate-y-0 active:scale-[0.99]"
             >
               BOOK NOW <span>→</span>
             </a>
@@ -586,7 +777,7 @@ export default function KaniAutosMobileMechanic() {
             {TESTIMONIALS.map((review) => (
               <div
                 key={review.name}
-                className="rounded-sm border border-gray-100 bg-gray-50/92 p-6 md:p-8"
+                className="rounded-sm border border-gray-100 bg-gray-50/92 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#d8d1c7] hover:shadow-[0_12px_28px_rgba(24,36,43,0.08)] md:p-8"
               >
                 <div className="mb-4 flex items-center gap-4">
                   <div
@@ -709,7 +900,7 @@ export default function KaniAutosMobileMechanic() {
                 <textarea id="booking-notes" name="booking-notes" rows={3} className="w-full rounded-sm border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#2e6481]" />
               </div>
               <div className="sm:col-span-2">
-                <button type="submit" className="w-full rounded-sm bg-[#2e6481] px-6 py-4 font-semibold text-white transition-colors hover:bg-[#214c64] sm:w-auto">
+                <button type="submit" className="w-full rounded-sm bg-[#2e6481] px-6 py-4 font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#214c64] hover:shadow-md active:translate-y-0 active:scale-[0.99] sm:w-auto">
                   PREPARE BOOKING REQUEST
                 </button>
               </div>
