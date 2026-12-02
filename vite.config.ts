@@ -1,14 +1,19 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import bookingHandler from './api/bookings'
 
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
+  const localEnv = loadEnv(mode, process.cwd(), '')
+  for (const key of ['GOOGLE_ACCOUNT_EMAIL', 'GOOGLE_CALENDAR_TIME_ZONE', 'BOOKING_ALLOWED_ORIGINS', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN', 'GOOGLE_CALENDAR_ID']) {
+    if (localEnv[key]) process.env[key] = localEnv[key]
+  }
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
 
@@ -19,6 +24,15 @@ export default defineConfig(({ mode }) => {
       minify: !emitSourcemaps,
     },
     plugins: [
+      {
+        name: 'local-booking-api',
+        configureServer(server) {
+          server.middlewares.use('/api/bookings', (request, response, next) => {
+            if (request.method !== 'POST' && request.method !== 'OPTIONS') return next()
+            bookingHandler(request as never, response as never).catch(next)
+          })
+        },
+      },
 react(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
